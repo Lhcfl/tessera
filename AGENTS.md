@@ -81,11 +81,21 @@ Home Manager 或别的文件系统抽象上。
 
 `direction` ∈ `Left/Right/Up/Down`，`step` ∈ `Previous/Next`（见 `src/lib/types.nix`）。
 
+`workspace-id` 是 `str` 或 `int`，两个 backend 的解释不同：
+
+- niri：原样当作 workspace id（`focus-workspace <id>`）。
+- umbriel：整数渲染成 `--index <1-64>`（当前 output 上的序号槽位），字符串当作
+  workspace **名称**原样传出（可以自带 `--create` / `--pull` 后缀，如
+  `"misc --create"`）。umbriel 1.0.0 起位置参数就是名称，裸数字会被当成名称查找
+  而失败，所以整数必须带 `--index`。
+
 载荷可以是字面值，也可以是**函数**，函数会收到 backend 的 context。context 由
 `tessera.<backend>.provide` 决定：
 
 - niri：`{ workspace.empty.id = 255; }`
-- umbriel：`{ workspace.empty.id = 64; }`
+- umbriel：`{ workspace.empty.id = 64; }`（umbriel 的 `--index` 走的是序号槽位：
+  超出已有数量会新建一个空 workspace；目标已经是「最后一个空 workspace」时停在
+  原地，不会无限新建）
 
 所以跨 compositor 写 `workspace-switch = ctx: ctx.workspace.empty.id`。
 

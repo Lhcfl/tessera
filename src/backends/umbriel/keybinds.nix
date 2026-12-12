@@ -28,12 +28,18 @@ in
     let
       action = builtins.head (builtins.attrNames actions);
       params = applyProvides actions.${action} umbriel-cfg.provide;
+
+      # umbriel 1.0.0 起 `workspace-switch <name>` / `window-move-to-workspace <name>`
+      # 的位置参数是 workspace 名称，序号必须显式写成 `--index <1-64>`。所以整数
+      # 载荷渲染成 `--index N`，字符串载荷当作名称原样传出（可以自带 `--create`
+      # 之类的后缀）。
+      workspaceTarget = target: if builtins.isInt target then "--index ${toString target}" else target;
     in
     {
       action = match action {
         spawn = "spawn ${params}";
 
-        workspace-switch = "workspace-switch ${toString params}";
+        workspace-switch = "workspace-switch ${workspaceTarget params}";
 
         window-focus = "window-focus-" + (lib.strings.toLower params);
 
@@ -44,7 +50,7 @@ in
           Down = "window-move-or-workspace-down";
         };
 
-        window-move-to-workspace = "window-move-to-workspace ${toString params}";
+        window-move-to-workspace = "window-move-to-workspace ${workspaceTarget params}";
 
         workspace-move = match params {
           Left = "spawn notify-send \"Cannot Move Workspace Left!\"";
