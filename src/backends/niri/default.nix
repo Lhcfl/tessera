@@ -177,6 +177,7 @@ in
         ])
         (bodyNode "blur" blurBody)
         (bodyNode "overview" [
+          (node "backdrop-color" cfg.overview.backdrop-color)
           (
             if cfg.overview.workspace_shadow == null then
               [ ]
@@ -192,6 +193,7 @@ in
         (n "input" (
           lib.flatten [
             (raw "// input settings")
+            (flag cfg.input.disable-power-key-handling "disable-power-key-handling")
             (lib.mkIf (cfg.input.follow-mouse != "off") (
               n "focus-follows-mouse" {
                 max-scroll-amount = percentage cfg.input.follow-mouse-max-scroll;
@@ -205,6 +207,7 @@ in
         (n "layout" (
           lib.flatten [
             (node "gaps" cfg.layout.gap)
+            (flag cfg.layout.empty-workspace-above-first "empty-workspace-above-first")
             (bodyNode "struts" [
               (node "left" cfg.layout.struts.left)
               (node "right" cfg.layout.struts.right)

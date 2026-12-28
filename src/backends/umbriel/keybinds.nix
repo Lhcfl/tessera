@@ -23,6 +23,7 @@ in
     {
       actions,
       allow-when-locked,
+      repeat,
       ...
     }:
     let
@@ -33,7 +34,16 @@ in
       # 的位置参数是 workspace 名称，序号必须显式写成 `--index <1-64>`。所以整数
       # 载荷渲染成 `--index N`，字符串载荷当作名称原样传出（可以自带 `--create`
       # 之类的后缀）。
-      workspaceTarget = target: if builtins.isInt target then "--index ${toString target}" else target;
+      #
+      # nixpkgs 26.11 仍打包 umbriel 0.1.0，它的 `workspace-switch` 位置参数是
+      # 裸序号（不认 `--index`）：按 `tessera.umbriel.package` 的版本回退到旧语法。
+      legacyWorkspaceSyntax = lib.versionOlder umbriel-cfg.package.version "1.0.0";
+      workspaceTarget =
+        target:
+        if builtins.isInt target then
+          if legacyWorkspaceSyntax then "${target}" else "--index ${target}"
+        else
+          target;
     in
     {
       action = match action {
@@ -97,6 +107,7 @@ in
       };
 
       allow_when_locked = allow-when-locked;
+      inherit repeat;
     }
   );
 }

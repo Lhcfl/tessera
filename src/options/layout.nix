@@ -119,6 +119,15 @@ in
       description = "Gap between windows in logical pixels.";
     };
 
+    empty-workspace-above-first = mkNullableOption {
+      applies = [
+        "niri"
+        "umbriel"
+      ];
+      type = t.bool;
+      description = "Start the layout with an empty workspace above the first workspace.";
+    };
+
     struts = mkOption {
       applies = [
         "niri"

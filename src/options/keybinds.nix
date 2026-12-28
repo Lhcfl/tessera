@@ -211,6 +211,16 @@ in
             description = "Allow this keybind while the session is locked.";
           };
 
+          repeat = mkOption {
+            applies = [
+              "niri"
+              "umbriel"
+            ];
+            type = lib.types.bool;
+            default = true;
+            description = "Repeat this keybind while it is held down.";
+          };
+
           title = mkOption {
             applies = [
               "niri"
