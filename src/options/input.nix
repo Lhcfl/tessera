@@ -13,6 +13,12 @@ let
 in
 {
   options.tessera.settings.input = {
+    disable-power-key-handling = mkNullableOption {
+      applies = [ "niri" ];
+      type = t.bool;
+      description = "Let logind rather than the compositor handle the power key.";
+    };
+
     follow-mouse = mkOption {
       applies = [
         "niri"

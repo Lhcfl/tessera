@@ -33,9 +33,14 @@ in
 lib.flip lib.mapAttrsToList cfg.keybinds (
   key: value:
   let
-    inherit (value) title allow-when-locked actions;
+    inherit (value)
+      title
+      allow-when-locked
+      actions
+      repeat
+      ;
 
-    params = lib.foldl (acc: x: acc // x) { } [
+    params = lib.foldl (acc: x: acc // x) { repeat = repeat; } [
       (lib.optionalAttrs (allow-when-locked != false) { inherit allow-when-locked; })
       (lib.optionalAttrs (title != null) { hotkey-overlay-title = title; })
       (lib.optionalAttrs (value.cooldown-ms != null) { cooldown-ms = value.cooldown-ms; })

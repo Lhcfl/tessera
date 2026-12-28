@@ -16,4 +16,10 @@ in
     type = t.bool;
     description = "Draw shadows behind workspace previews in the overview.";
   };
+
+  options.tessera.settings.overview.backdrop-color = mkNullableOption {
+    applies = [ "niri" ];
+    type = t.str;
+    description = "Color of the overview backdrop.";
+  };
 }

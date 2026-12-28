@@ -53,7 +53,12 @@ Home Manager 或别的文件系统抽象上。
   `input.focus.follows_mouse` 在 umbriel 里是枚举字符串，所以 tessera 用三元枚举；
   niri 只有布尔 `focus-follows-mouse`，`sloppy` 和 `always` 渲染结果相同。
 - `layout.preset-column-widths`：`resize-preset` 循环的宽度比例。
-- `keybinding`：`attrsWith`，键名 → `{ actions, allow-when-locked, title }`；
+- `layout.empty-workspace-above-first`：布局顶部预留空 workspace（niri 的
+  `empty-workspace-above-first` / umbriel 的 `workspaces.empty_above`）。
+- `input.disable-power-key-handling`（仅 niri）：电源键交给 logind 处理。
+- `overview.backdrop-color`（仅 niri）：overview 背景色。
+- `keybinding`：`attrsWith`，键名 → `{ actions, allow-when-locked, title,
+  repeat }`；`repeat` 让按住按键时重复触发；
   `actions` 是 `attrTag`，因此**一个键恰好一个动作**，这是类型层面保证的。
 
 ### 动作词汇表
@@ -87,7 +92,8 @@ Home Manager 或别的文件系统抽象上。
 - umbriel：整数渲染成 `--index <1-64>`（当前 output 上的序号槽位），字符串当作
   workspace **名称**原样传出（可以自带 `--create` / `--pull` 后缀，如
   `"misc --create"`）。umbriel 1.0.0 起位置参数就是名称，裸数字会被当成名称查找
-  而失败，所以整数必须带 `--index`。
+  而失败，所以整数必须带 `--index`。`tessera.umbriel.package` 的版本低于 1.0.0 时
+  （例如 nixpkgs 26.11 的 0.1.0）自动回退为裸序号，因为旧版不认 `--index`。
 
 载荷可以是字面值，也可以是**函数**，函数会收到 backend 的 context。context 由
 `tessera.<backend>.provide` 决定：
@@ -106,8 +112,9 @@ Home Manager 或别的文件系统抽象上。
 - `out = mkDestination`：`target`（相对 HOME 的路径）、`text`（KDL 文本，可空）、
   `source`（`types.path`，默认是 `pkgs.writeText` 的 `text`）。
 - `includes`：`listOf { optional, source }`，渲染成 compositor 的 include。
-- umbriel 额外有 `settings`（`toml.type`）：最终的 TOML 结构，`out.source` 由它
-  `toml.generate` 而来。用户可以覆盖其中任意字段。
+- umbriel 额外有 `package`（`mkPackageOption pkgs "umbriel" { }`，默认使用宿主
+  `pkgs.umbriel`，其版本用于兼容不同 umbriel 的 CLI 语法）和 `settings`（`toml.type`）：
+  最终的 TOML 结构，`out.source` 由它 `toml.generate` 而来。用户可以覆盖其中任意字段。
 
 ## 实现约定
 

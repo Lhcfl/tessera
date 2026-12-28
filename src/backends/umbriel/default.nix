@@ -37,6 +37,7 @@ in
 
   options.tessera.umbriel = {
     enable = lib.mkEnableOption "unified compositor settings for Umbriel";
+    package = lib.mkPackageOption pkgs "umbriel" { };
     provide = mkProvideContextOptions;
     out = mkDestination;
     includes = mkIncludes;
@@ -97,6 +98,10 @@ in
         gap = cfg.layout.gap;
         struts = nonNull cfg.layout.struts;
         scrolling = nonNull cfg.layout.scrolling;
+      };
+
+      workspaces = lib.optionalAttrs (cfg.layout.empty-workspace-above-first != null) {
+        empty_above = cfg.layout.empty-workspace-above-first;
       };
 
       output = lib.mapAttrs (
